@@ -1,0 +1,187 @@
+# =============================================================================
+# AI-Hybrid-IDPS Configuration
+# All runtime-tunable parameters live here. Do not hardcode these in source.
+# =============================================================================
+
+app:
+  name: "AI-Hybrid-IDPS"
+  version: "1.0.0"
+  environment: "development"   # development | production
+
+# -----------------------------------------------------------------------------
+# Logging
+# -----------------------------------------------------------------------------
+logging:
+  level: "INFO"                 # DEBUG | INFO | WARNING | ERROR
+  log_dir: "logs"
+  app_log_file: "app.log"
+  detection_log_file: "detections.log"
+  max_bytes: 10485760           # 10 MB per file before rotation
+  backup_count: 5
+  console: true
+
+# -----------------------------------------------------------------------------
+# Database
+# -----------------------------------------------------------------------------
+database:
+  type: "sqlite"
+  path: "database/idps.db"
+  echo: false
+
+# -----------------------------------------------------------------------------
+# Model paths (relative to project root)
+# -----------------------------------------------------------------------------
+models:
+  base_dir: "models"
+  detectors:
+    dos:
+      dir: "models/dos"
+      model_file: "model.joblib"
+      features_file: "feature_names.json"
+      preprocessing_file: "preprocessing.joblib"
+      metrics_file: "metrics.json"
+      enabled: true
+    ddos:
+      dir: "models/ddos"
+      model_file: "model.joblib"
+      features_file: "feature_names.json"
+      preprocessing_file: "preprocessing.joblib"
+      metrics_file: "metrics.json"
+      enabled: true
+    botnet:
+      dir: "models/botnet"
+      model_file: "model.joblib"
+      features_file: "feature_names.json"
+      preprocessing_file: "preprocessing.joblib"
+      metrics_file: "metrics.json"
+      enabled: true
+    bruteforce:
+      dir: "models/bruteforce"
+      model_file: "model.joblib"
+      features_file: "feature_names.json"
+      preprocessing_file: "preprocessing.joblib"
+      metrics_file: "metrics.json"
+      enabled: true
+    sqli:
+      dir: "models/sqli"
+      model_file: "model.joblib"
+      features_file: "feature_names.json"
+      preprocessing_file: "preprocessing.joblib"
+      metrics_file: "metrics.json"
+      enabled: true
+    anomaly:
+      dir: "models/anomaly"
+      model_file: "model.joblib"
+      features_file: "feature_names.json"
+      preprocessing_file: "preprocessing.joblib"
+      metrics_file: "metrics.json"
+      enabled: true
+
+# -----------------------------------------------------------------------------
+# Feature engineering
+# -----------------------------------------------------------------------------
+features:
+  # Canonical ordered feature list used by BOTH training and live inference.
+  # NEVER change the order without retraining every model.
+  schema_file: "feature_engineering/feature_schema.json"
+  flow_timeout_seconds: 120        # a flow is considered "closed" after this idle time
+  flow_active_timeout_seconds: 300 # hard cutoff even if flow stays active
+
+# -----------------------------------------------------------------------------
+# Risk engine — documented, configurable scoring
+# -----------------------------------------------------------------------------
+risk_engine:
+  # NOTE: weights are intentionally NOT required to sum to 1.0. Each component's
+  # maximum possible contribution to risk_score is (weight * 100). This lets a
+  # single very-high-confidence signal (e.g. 97% confidence DDoS, or a CRITICAL
+  # ARP gateway-spoof alert) reach ALERT/BLOCK on its own, while weaker signals
+  # still need corroboration from a second detector to cross the BLOCK threshold.
+  weights:
+    ml_detector: 0.70      # weighted max probability across supervised detectors
+    anomaly: 0.20          # anomaly detector contribution
+    arp_spoofing: 0.65     # ARP alert contribution (severity-scaled 0.3/0.6/0.85/1.0)
+    dns_spoofing: 0.65     # DNS alert contribution (severity-scaled 0.3/0.6/0.85/1.0)
+    port_scan: 0.70         # port scan alert contribution (rule-based, like dos_signature - not margin-dampened)
+  severity_thresholds:
+    NORMAL: 0
+    LOW: 20
+    MEDIUM: 40
+    HIGH: 60
+    CRITICAL: 85
+  decision_thresholds:
+    ALLOW: 20     # risk_score below this -> ALLOW
+    ALERT: 60     # risk_score below this -> ALERT, above -> BLOCK
+    # anything >= ALERT threshold and < 100 with high confidence -> BLOCK per severity table
+
+  # Confidence-margin dampening: a supervised detector's raw predict_proba
+  # confidence is rescaled so predictions near the classifier's own 0.5
+  # decision boundary contribute almost nothing to risk_score. This directly
+  # prevents a bare 51% prediction from single-handedly producing a serious
+  # attack classification - only confident predictions (or predictions
+  # corroborated by another detector) can escalate severity.
+  # adjusted = max(0, (confidence - margin_floor) / (1 - margin_floor))
+  # e.g. margin_floor=0.5: confidence 0.51 -> adjusted 0.02; 0.97 -> adjusted 0.94
+  confidence_margin_floor: 0.5
+
+  # Severity -> (decision, action) policy. decision drives the prevention
+  # engine (only "BLOCK" triggers blocking logic); action is the more
+  # granular label surfaced in the API/dashboard/event log, matching the
+  # project's required policy: NORMAL->ALLOW, LOW->ALLOW/LOG, MEDIUM->ALERT,
+  # HIGH->BLOCK, CRITICAL->BLOCK+ALERT.
+  action_policy:
+    NORMAL:   { decision: "ALLOW", action: "ALLOW" }
+    LOW:      { decision: "ALLOW", action: "ALLOW_LOG" }
+    MEDIUM:   { decision: "ALERT", action: "ALERT" }
+    HIGH:     { decision: "BLOCK", action: "BLOCK" }
+    CRITICAL: { decision: "BLOCK", action: "BLOCK_ALERT" }
+
+# -----------------------------------------------------------------------------
+# Prevention
+# -----------------------------------------------------------------------------
+prevention:
+  mode: "dry_run"          # dry_run | alert_only | block
+  dry_run: true             # master safety switch — must be explicitly disabled to allow real blocking
+  block_backend: "windows_firewall"   # windows_firewall | none
+  block_duration_seconds: 300
+  log_all_actions: true
+
+# -----------------------------------------------------------------------------
+# Packet capture
+# -----------------------------------------------------------------------------
+capture:
+  interface: null           # null = prompt user / auto-select at runtime
+  bpf_filter: ""             # optional BPF filter, e.g. "ip or arp"
+  promiscuous: true
+  store_pcap: false
+  pcap_dir: "logs/pcap"
+
+# -----------------------------------------------------------------------------
+# ARP spoofing detection
+# -----------------------------------------------------------------------------
+arp_detection:
+  enabled: true
+  gateway_ip: "192.168.31.1"          # optional: set to your gateway IP for stricter checks
+  gateway_mac: null
+  mac_change_alert: true
+  max_macs_per_ip: 1
+
+# -----------------------------------------------------------------------------
+# DNS spoofing detection
+# -----------------------------------------------------------------------------
+dns_detection:
+  enabled: true
+  pending_query_ttl_seconds: 10
+  trusted_dns_servers: []    # optional allowlist of known-good resolver IPs
+
+# -----------------------------------------------------------------------------
+# API
+# -----------------------------------------------------------------------------
+api:
+  host: "127.0.0.1"
+  port: 8000
+  cors_origins:
+    - "http://localhost:5173"
+    - "http://127.0.0.1:5173"
+  title: "AI-Hybrid-IDPS API"
+  docs_url: "/docs"
+  redoc_url: "/redoc"

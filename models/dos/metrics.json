@@ -1,0 +1,88 @@
+{
+  "model_version": "1.0.0",
+  "algorithm": "HistGradientBoostingClassifier",
+  "test_metrics": {
+    "accuracy": 0.9990408212643876,
+    "precision": 0.9965883244882486,
+    "recall": 0.9995852200062217,
+    "f1_score": 0.9980845225974564,
+    "roc_auc": 0.9999906212973652,
+    "confusion_matrix": [
+      [
+        86694,
+        99
+      ],
+      [
+        12,
+        28919
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+    ],
+    "n_samples": 115724,
+    "n_positive": 28931
+  },
+  "validation_comparison": {
+    "RandomForestClassifier": {
+      "accuracy": 0.9991272337630915,
+      "precision": 0.9970004137360364,
+      "recall": 0.9995160900072586,
+      "f1_score": 0.9982566669543453,
+      "roc_auc": 0.9999940253084382,
+      "confusion_matrix": [
+        [
+          86706,
+          87
+        ],
+        [
+          14,
+          28917
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+      ],
+      "n_samples": 115724,
+      "n_positive": 28931
+    },
+    "HistGradientBoostingClassifier": {
+      "accuracy": 0.9991531575127026,
+      "precision": 0.9969664586852356,
+      "recall": 0.9996543500051848,
+      "f1_score": 0.9983085950983777,
+      "roc_auc": 0.9999935725022855,
+      "confusion_matrix": [
+        [
+          86705,
+          88
+        ],
+        [
+          10,
+          28921
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+      ],
+      "n_samples": 115724,
+      "n_positive": 28931
+    }
+  },
+  "dataset_info": {
+    "total_rows_considered_before_majority_cap": 2163576,
+    "attack_rows": 192873,
+    "benign_rows_before_cap": 1970703,
+    "benign_rows_after_cap": 578619,
+    "train_rows": 540044,
+    "val_rows": 115724,
+    "test_rows": 115724,
+    "attack_keywords": [
+      "dos hulk",
+      "dos goldeneye",
+      "dos slowloris",
+      "dos slowhttptest",
+      "heartbleed"
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "model_version": "1.0.0",
+  "algorithm": "RandomForestClassifier",
+  "test_metrics": {
+    "accuracy": 0.9998165810711666,
+    "precision": 1.0,
+    "recall": 0.9992663242846662,
+    "f1_score": 0.9996330275229358,
+    "roc_auc": 0.9999998205733148,
+    "confusion_matrix": [
+      [
+        4089,
+        0
+      ],
+      [
+        1,
+        1362
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+    ],
+    "n_samples": 5452,
+    "n_positive": 1363
+  },
+  "validation_comparison": {
+    "RandomForestClassifier": {
+      "accuracy": 0.9992663242846662,
+      "precision": 1.0,
+      "recall": 0.9970652971386648,
+      "f1_score": 0.9985304922850845,
+      "roc_auc": 0.9999996411466298,
+      "confusion_matrix": [
+        [
+          4089,
+          0
+        ],
+        [
+          4,
+          1359
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+      ],
+      "n_samples": 5452,
+      "n_positive": 1363
+    },
+    "HistGradientBoostingClassifier": {
+      "accuracy": 0.9990829053558328,
+      "precision": 1.0,
+      "recall": 0.9963316214233309,
+      "f1_score": 0.9981624402793091,
+      "roc_auc": 0.9999996411466299,
+      "confusion_matrix": [
+        [
+          4089,
+          0
+        ],
+        [
+          5,
+          1358
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+      ],
+      "n_samples": 5452,
+      "n_positive": 1363
+    }
+  },
+  "dataset_info": {
+    "total_rows_considered_before_majority_cap": 1979789,
+    "attack_rows": 9086,
+    "benign_rows_before_cap": 1970703,
+    "benign_rows_after_cap": 27258,
+    "train_rows": 25440,
+    "val_rows": 5452,
+    "test_rows": 5452,
+    "attack_keywords": [
+      "ftp-patator",
+      "ssh-patator"
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+Place the 8 real CIC-IDS-2017 CSV files here before running training/prepare_dataset.py.
+See TRAINING.md in the project root for the exact expected files.
+This placeholder file is safe to delete once you've added the real dataset.

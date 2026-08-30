@@ -1,0 +1,48 @@
+.pulse {
+  position: relative;
+  height: 64px;
+  background: linear-gradient(180deg, var(--panel) 0%, var(--void) 100%);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  padding: 0 4px;
+}
+
+.pulse-track {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 100%;
+  padding: 6px 8px 12px;
+  direction: rtl;
+}
+
+.pulse-tick {
+  flex-shrink: 0;
+  width: 4px;
+  border-radius: 2px 2px 0 0;
+  opacity: 0.9;
+  transition: height 0.25s ease;
+  animation: pulse-in 0.3s ease;
+}
+
+@keyframes pulse-in {
+  from { transform: scaleY(0); opacity: 0; }
+  to { transform: scaleY(1); opacity: 0.9; }
+}
+
+.pulse-baseline {
+  position: absolute;
+  left: 0; right: 0; bottom: 11px;
+  height: 1px;
+  background: var(--hairline-bright);
+}
+
+.pulse-empty {
+  direction: ltr;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  align-self: center;
+  margin: auto;
+}

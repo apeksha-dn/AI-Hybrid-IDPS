@@ -1,0 +1,84 @@
+{
+  "model_version": "1.0.0",
+  "algorithm": "HistGradientBoostingClassifier",
+  "test_metrics": {
+    "accuracy": 0.9998437683084014,
+    "precision": 0.9995834635009893,
+    "recall": 0.9997916883657952,
+    "f1_score": 0.9996875650906061,
+    "roc_auc": 0.9999998417964135,
+    "confusion_matrix": [
+      [
+        57599,
+        8
+      ],
+      [
+        4,
+        19198
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+    ],
+    "n_samples": 76809,
+    "n_positive": 19202
+  },
+  "validation_comparison": {
+    "RandomForestClassifier": {
+      "accuracy": 0.9998958441828976,
+      "precision": 0.9997916883657952,
+      "recall": 0.9997916883657952,
+      "f1_score": 0.9997916883657952,
+      "roc_auc": 0.9999994390455464,
+      "confusion_matrix": [
+        [
+          57602,
+          4
+        ],
+        [
+          4,
+          19198
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+      ],
+      "n_samples": 76808,
+      "n_positive": 19202
+    },
+    "HistGradientBoostingClassifier": {
+      "accuracy": 0.9998958441828976,
+      "precision": 0.999687597625742,
+      "recall": 0.9998958441828976,
+      "f1_score": 0.9997917100604041,
+      "roc_auc": 0.9999999344573764,
+      "confusion_matrix": [
+        [
+          57600,
+          6
+        ],
+        [
+          2,
+          19200
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+      ],
+      "n_samples": 76808,
+      "n_positive": 19202
+    }
+  },
+  "dataset_info": {
+    "total_rows_considered_before_majority_cap": 2098717,
+    "attack_rows": 128014,
+    "benign_rows_before_cap": 1970703,
+    "benign_rows_after_cap": 384042,
+    "train_rows": 358439,
+    "val_rows": 76808,
+    "test_rows": 76809,
+    "attack_keywords": [
+      "ddos"
+    ]
+  }
+}

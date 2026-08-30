@@ -1,0 +1,9 @@
+{
+  "model_version": "1.0.0",
+  "algorithm": "IsolationForest",
+  "benign_false_positive_rate_on_held_out_benign": 0.020170446616819868,
+  "diagnostic_attack_flag_rate_unsupervised": 0.388,
+  "n_train_benign_rows": 1576562,
+  "n_val_benign_rows": 394141,
+  "limitation": "The anomaly detector can identify traffic that differs significantly from learned normal behavior and may help flag previously unseen attacks. It cannot guarantee detection of all zero-day attacks."
+}

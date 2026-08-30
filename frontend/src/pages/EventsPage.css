@@ -1,0 +1,19 @@
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.filter-select {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+}
+
+.filter-select:focus {
+  border-color: var(--signal-violet);
+}

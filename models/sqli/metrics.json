@@ -1,0 +1,85 @@
+{
+  "model_version": "1.0.0",
+  "algorithm": "RandomForestClassifier",
+  "test_metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "roc_auc": 1.0,
+    "confusion_matrix": [
+      [
+        9,
+        0
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+    ],
+    "n_samples": 12,
+    "n_positive": 3
+  },
+  "validation_comparison": {
+    "RandomForestClassifier": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          9,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+      ],
+      "n_samples": 12,
+      "n_positive": 3
+    },
+    "HistGradientBoostingClassifier": {
+      "accuracy": 0.75,
+      "precision": 0.5,
+      "recall": 0.6666666666666666,
+      "f1_score": 0.5714285714285714,
+      "roc_auc": 0.8333333333333334,
+      "confusion_matrix": [
+        [
+          7,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "true_negative_pred_negative_etc (row=true,col=pred, order=[0,1])"
+      ],
+      "n_samples": 12,
+      "n_positive": 3
+    }
+  },
+  "dataset_info": {
+    "total_rows_considered_before_majority_cap": 1970723,
+    "attack_rows": 20,
+    "benign_rows_before_cap": 1970703,
+    "benign_rows_after_cap": 60,
+    "train_rows": 56,
+    "val_rows": 12,
+    "test_rows": 12,
+    "attack_keywords": [
+      "sql injection"
+    ]
+  },
+  "reliability_warning": "RELIABILITY WARNING: this detector was trained on only 20 real positive (attack) samples dataset-wide (CIC-IDS-2017 contains very few 'sqli' examples). The test metrics below are genuinely computed on real held-out data, NOT fabricated - but with only 3 positive samples in the test split, a seemingly excellent score (even 100%) is not statistically reliable evidence of real-world generalization. Treat this detector's predictions with proportionally more skepticism than the others until retrained on more attack examples."
+}

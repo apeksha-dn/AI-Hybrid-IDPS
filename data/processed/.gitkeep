@@ -1,0 +1,3 @@
+This directory holds the cleaned/cached dataset (cic_ids_2017_clean.parquet)
+produced by training/prepare_dataset.py. It is regenerated automatically -
+safe to delete and re-run prepare_dataset.py if needed.
