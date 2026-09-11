@@ -1,358 +1,542 @@
 
-
 ````markdown
 # AI-Hybrid-IDPS
 
 ## AI-Based Hybrid Intrusion Detection and Prevention System
 
-AI-Hybrid-IDPS is an intelligent network security system that combines **machine learning-based intrusion detection**, **rule/heuristic-based security monitoring**, **real-time packet capture**, **risk assessment**, **explainable AI**, and **automated prevention capabilities** into a unified Intrusion Detection and Prevention System (IDPS).
+AI-Hybrid-IDPS is an AI-assisted network Intrusion Detection and Prevention System (IDPS) that combines supervised machine learning, anomaly detection, protocol-based detection, signature detection, risk assessment, prevention logic, event logging, a FastAPI backend, and a React dashboard.
 
-The system monitors live network traffic, extracts network-flow features, analyzes traffic using multiple trained machine learning models, detects protocol-specific attacks, generates security alerts, calculates risk levels, and can apply prevention actions.
-
----
-
-## Features
-
-### Machine Learning-Based Detection
-
-The system currently integrates six ML-based detection models:
-
-- DoS Detection
-- DDoS Detection
-- Botnet Detection
-- Brute Force Detection
-- SQL Injection Detection
-- Anomaly Detection
-
-Each detector operates using a common feature-mapping and detection pipeline.
-
-### Protocol and Heuristic Detection
-
-In addition to ML models, the system uses specialized detection logic for:
-
-- ARP Spoofing / ARP Cache Poisoning
-- DNS Spoofing
-- Suspicious DNS responses
-- HTTP/SQL syntax corroboration
-- TCP connection and flow behavior
-
-This hybrid approach allows the system to detect threats that may not be captured effectively by a single machine learning classifier.
+The project is designed as a research and educational prototype for detecting suspicious and malicious network traffic in an authorized environment.
 
 ---
 
-## System Architecture
+## Overview
+
+The system combines multiple detection approaches instead of relying on a single detection mechanism.
+
+### Detection Methods
+
+- Supervised Machine Learning
+- Unsupervised Anomaly Detection
+- ARP Spoofing Detection
+- DNS Spoofing Detection
+- Port Scan Detection
+- DoS/DDoS Signature Detection
+- Traffic Context Detection
+
+All detector results are integrated through a centralized Hybrid Detection Engine and Risk Engine.
+
+---
+
+## Key Features
+
+- DoS detection
+- DDoS detection
+- Botnet detection
+- Brute Force detection
+- SQL Injection detection
+- Anomaly detection
+- ARP spoofing detection
+- DNS spoofing detection
+- Port scanning detection
+- Signature-based DoS/DDoS detection
+- Unified detection pipeline
+- Configurable risk scoring
+- ALLOW / ALERT / BLOCK decisions
+- SQLite event logging
+- FastAPI backend
+- React dashboard
+- Real-time packet capture using Scapy and Npcap
+- Dry-run prevention
+- Automated test suite
+- CIC-IDS2017-based machine-learning models
+
+---
+
+# System Architecture
 
 ```text
                     Network Traffic
                            |
                            v
-                  +------------------+
-                  | Packet Capture   |
-                  |     Scapy        |
-                  +------------------+
+                   Packet Capture
+                   Scapy + Npcap
                            |
                            v
-                  +------------------+
-                  | Feature          |
-                  | Extraction       |
-                  +------------------+
+                  Packet Normalization
                            |
                            v
-              +---------------------------+
-              | Unified Feature Mapper    |
-              +---------------------------+
+                     Flow Tracking
+                           |
+                           v
+                  Feature Extraction
+                           |
+                           v
+                 Canonical 34 Features
                            |
              +-------------+-------------+
              |                           |
              v                           v
-     +---------------+           +----------------+
-     | ML Detection  |           | Heuristic /    |
-     | Models        |           | Protocol Rules |
-     +---------------+           +----------------+
+      Supervised ML              Anomaly Detection
              |                           |
              +-------------+-------------+
                            |
                            v
-                 +--------------------+
-                 | Hybrid Detection    |
-                 | Engine              |
-                 +--------------------+
+                 Protocol / Heuristic
+                     Detection
+                           |
+          +----------------+----------------+
+          |                |                |
+          v                v                v
+      ARP Spoofing     DNS Spoofing    Port Scanning
+          |                |                |
+          +----------------+----------------+
                            |
                            v
-                 +--------------------+
-                 | Risk Assessment     |
-                 | & Decision Engine   |
-                 +--------------------+
-                           |
-             +-------------+-------------+
-             |                           |
-             v                           v
-          ALLOW                       ALERT/BLOCK
-             |                           |
-             |                    +-------------+
-             |                    | Prevention  |
-             |                    +-------------+
-             |                           |
-             +-------------+-------------+
+                  Signature Detection
                            |
                            v
-                  +------------------+
-                  | Logging / DB     |
-                  +------------------+
+                Hybrid Detection Engine
                            |
                            v
-                  +------------------+
-                  | FastAPI Backend  |
-                  +------------------+
+                     Risk Engine
                            |
                            v
-                  +------------------+
-                  | Dashboard        |
-                  +------------------+
+                  Risk + Severity
+                           |
+                           v
+                    Decision Engine
+                           |
+              +------------+------------+
+              |            |            |
+              v            v            v
+            ALLOW        ALERT        BLOCK
+                                      |
+                                      v
+                              Prevention Engine
+                                      |
+                                      v
+                                 SQLite Logs
+                                      |
+                                      v
+                                FastAPI API
+                                      |
+                                      v
+                              React Dashboard
 ````
 
 ---
 
-## Detection Models
+# Machine Learning Models
 
-| Detector      | Detection Type                |
-| ------------- | ----------------------------- |
-| DoS           | Machine Learning              |
-| DDoS          | Machine Learning              |
-| Botnet        | Machine Learning              |
-| Brute Force   | Machine Learning              |
-| SQL Injection | Machine Learning              |
-| Anomaly       | Machine Learning              |
-| ARP Spoofing  | Heuristic / Protocol Analysis |
-| DNS Spoofing  | Heuristic / Protocol Analysis |
+The project contains six trained ML/anomaly models:
 
----
+| Model         | Purpose                                                        |
+| ------------- | -------------------------------------------------------------- |
+| DoS           | Detect Denial-of-Service traffic                               |
+| DDoS          | Detect Distributed Denial-of-Service traffic                   |
+| Botnet        | Detect botnet-related traffic represented in the training data |
+| Brute Force   | Detect brute-force traffic represented in the training data    |
+| SQL Injection | Detect SQL injection traffic represented in the training data  |
+| Anomaly       | Identify traffic that differs from learned normal behavior     |
 
-## Hybrid Detection Approach
-
-Traditional IDS implementations may rely entirely on signatures/rules or a single machine learning model.
-
-This project follows a **hybrid approach**.
-
-### ML Detection
-
-Machine learning models analyze extracted network traffic features and identify patterns associated with known attack classes.
-
-### Heuristic Detection
-
-Protocol-specific monitoring is used for attacks where packet relationships and protocol behavior are important.
-
-For example:
+Models are stored under:
 
 ```text
-ARP:
-
-IP address
-    |
-    +---- MAC A
-    |
-    +---- MAC B
-           |
-           v
-    Possible ARP Spoofing
+models/
+├── anomaly/
+├── botnet/
+├── bruteforce/
+├── ddos/
+├── dos/
+└── sqli/
 ```
 
-DNS monitoring can also identify suspicious responses that do not correspond to expected DNS requests.
-
-### Combined Decision
-
-The Hybrid Detection Engine combines the available detection evidence and generates a final security decision.
+Each model directory contains:
 
 ```text
-ML Evidence
-     +
-Heuristic Evidence
-     +
-Protocol Evidence
-     |
-     v
-Risk Assessment
-     |
-     v
-Final Decision
+feature_names.json
+metrics.json
+model.joblib
+preprocessing.joblib
 ```
 
 ---
 
-# Real-Time Packet Capture
+# Detection Components
 
-The system supports live network traffic capture using **Scapy** and **Npcap** on Windows.
+## DoS
 
-First, list available network interfaces:
+Supervised ML model for detecting Denial-of-Service traffic patterns represented in the training dataset.
 
-```powershell
-python scripts\start_capture.py --list-interfaces
-```
+## DDoS
 
-Example:
+Supervised ML model for detecting Distributed Denial-of-Service traffic patterns represented in the training dataset.
 
-```text
-Found 52 interface(s):
+## Botnet
 
-VirtualBox Host-Only Ethernet Adapter
-Intel(R) Wi-Fi 6 AX201 160MHz
-Bluetooth Device (Personal Area Network)
-...
-```
+Supervised ML model for detecting botnet traffic patterns represented in the training dataset.
 
-To capture traffic from the Wi-Fi adapter:
+## Brute Force
 
-```powershell
-python scripts\start_capture.py --interface "Wi-Fi"
-```
+Supervised ML model for detecting brute-force traffic patterns represented in the training dataset.
 
-The system then starts live packet processing.
+## SQL Injection
 
-Example:
+Supervised ML model for detecting SQL injection traffic patterns represented in the training dataset.
 
-```text
-Starting AI-Hybrid-IDPS live capture...
+The SQL Injection class has relatively few positive examples in the available dataset, so its evaluation metrics should be interpreted cautiously.
 
-Loaded detector 'dos'
-Loaded detector 'ddos'
-Loaded detector 'botnet'
-Loaded detector 'bruteforce'
-Loaded detector 'sqli'
-Loaded anomaly detector
+## Anomaly Detection
 
-HybridDetectionEngine initialized
+The anomaly detector uses Isolation Forest.
 
-Detection engine ready. 6/6 ML models loaded.
+It attempts to identify traffic that differs significantly from learned normal behavior.
 
-Interface: Wi-Fi
-Starting live capture.
-```
+It can potentially help identify previously unseen or unusual traffic patterns.
 
-Press:
+However:
 
-```text
-Ctrl + C
-```
-
-to stop the capture.
+> The anomaly detector cannot guarantee detection of all zero-day attacks.
 
 ---
 
-# Example Detection
+# Protocol and Heuristic Detection
 
-The system can generate alerts such as:
+## ARP Spoofing
+
+The ARP detector monitors ARP observations and identifies suspicious changes in IP-to-MAC mappings.
+
+## DNS Spoofing
+
+The DNS detector tracks DNS requests and responses and identifies suspicious response behavior.
+
+## Port Scanning
+
+The port scan detector monitors connection behavior within a sliding time window.
+
+It identifies sources contacting many distinct destination IP/port combinations within a short period.
+
+Port scanning is implemented as a heuristic detector and is independent of the six supervised ML models.
+
+## Signature Detection
+
+Signature-based detection identifies selected DoS/DDoS traffic patterns using packet and flow characteristics.
+
+---
+
+# Unified Detection Engine
+
+The central integration component is:
 
 ```text
-[ALERT] MEDIUM
-proto=DNS
-risk=55.25
-
-DNS spoofing alert (HIGH):
-DNS response received with no matching outstanding request
+detection/engine.py
 ```
 
-ARP monitoring can generate alerts such as:
+It implements the `HybridDetectionEngine`.
+
+The engine integrates:
+
+* Flow tracking
+* Feature extraction
+* ML detection
+* Anomaly detection
+* ARP spoofing detection
+* DNS spoofing detection
+* Port scan detection
+* Signature detection
+* Traffic context detection
+* Risk assessment
+* Prevention
+* Database logging
+
+---
+
+# Risk Engine
+
+The Risk Engine combines detector outputs into a single security decision.
+
+Current detector weights:
 
 ```text
-[ALERT] MEDIUM
-proto=ARP
-
-ARP spoofing alert (HIGH):
-MAC address for an IP address changed unexpectedly
+ML detector       0.70
+Anomaly           0.20
+ARP spoofing      0.65
+DNS spoofing      0.65
+Port scan         0.70
 ```
 
-The system maintains observations of IP/MAC relationships to identify potential ARP cache poisoning behavior.
+Severity thresholds:
+
+```text
+NORMAL       0 - <20
+LOW          20 - <40
+MEDIUM       40 - <60
+HIGH         60 - <85
+CRITICAL     85 - 100
+```
+
+Decision policy:
+
+| Severity | Decision    | Action      |
+| -------- | ----------- | ----------- |
+| NORMAL   | ALLOW       | ALLOW       |
+| LOW      | ALLOW       | ALLOW_LOG   |
+| MEDIUM   | ALERT       | ALERT       |
+| HIGH     | BLOCK       | BLOCK       |
+| CRITICAL | BLOCK_ALERT | BLOCK_ALERT |
+
+Configuration is stored in:
+
+```text
+config/config.yaml
+```
 
 ---
 
 # Prevention
 
-The project includes a prevention/decision layer.
-
-Currently, the default configuration uses:
+The Prevention Engine is implemented in:
 
 ```text
-Prevention mode: dry_run
-dry_run=True
+prevention/prevention_engine.py
 ```
 
-In dry-run mode:
+The default configuration is:
+
+```yaml
+mode: dry_run
+dry_run: true
+```
+
+Therefore, real firewall blocking is disabled by default.
+
+A BLOCK decision in dry-run mode produces a message similar to:
 
 ```text
-BLOCK decision
-      |
-      v
-Logged
-      |
-      X
-No firewall rule created
+(dry-run) would block source_ip=192.168.1.30 for 300s
 ```
 
-This is intentionally safer for development and testing.
+The prevention engine also handles duplicate blocking of an already blocked IP.
 
-The system therefore allows detection and decision logic to be tested before enabling real blocking.
-
-> **Important:** Real blocking should only be enabled in a controlled and authorized environment.
+Real Windows Firewall blocking is available behind an explicit safety configuration and should only be enabled in a controlled and authorized environment.
 
 ---
 
-# Explainable AI
+# Dataset
 
-The system supports explainability for machine-learning-based detections.
+The machine-learning models are trained using the:
 
-SHAP-based explanations can be used to understand which features contributed to a model's prediction.
+## CIC-IDS2017 Dataset
 
-Conceptually:
+Canadian Institute for Cybersecurity Intrusion Detection System Dataset 2017.
+
+The dataset contains benign traffic and multiple attack categories.
+
+The project uses CIC-IDS2017 machine-learning CSV files for model training and evaluation.
+
+Relevant traffic categories include:
+
+* DoS
+* DDoS
+* Botnet
+* Brute Force
+* Web Attack / SQL Injection
+* Port Scan
+* BENIGN
+
+Raw datasets are intentionally not committed to Git.
+
+Place downloaded CSV files under:
 
 ```text
-Network Flow
-     |
-     v
-ML Model
-     |
-     v
-Attack Prediction
-     |
-     v
-SHAP Explanation
-     |
-     +---- Feature A
-     +---- Feature B
-     +---- Feature C
-     |
-     v
-Security Alert
+data/raw/
 ```
 
-This improves the interpretability of the detection system and can help explain why traffic was classified as suspicious or malicious.
+---
+
+# Feature Engineering
+
+The system uses a canonical 34-feature schema stored in:
+
+```text
+feature_engineering/feature_schema.json
+```
+
+The feature order must remain consistent between training and live inference.
+
+The canonical features are:
+
+```text
+destination_port
+flow_duration
+total_fwd_packets
+total_backward_packets
+total_length_fwd_packets
+total_length_bwd_packets
+fwd_packet_length_max
+fwd_packet_length_min
+fwd_packet_length_mean
+fwd_packet_length_std
+bwd_packet_length_max
+bwd_packet_length_min
+bwd_packet_length_mean
+bwd_packet_length_std
+flow_bytes_per_s
+flow_packets_per_s
+flow_iat_mean
+flow_iat_std
+flow_iat_max
+flow_iat_min
+fwd_iat_mean
+fwd_iat_std
+bwd_iat_mean
+bwd_iat_std
+fwd_psh_flags
+bwd_psh_flags
+fin_flag_count
+syn_flag_count
+rst_flag_count
+psh_flag_count
+ack_flag_count
+urg_flag_count
+down_up_ratio
+average_packet_size
+```
 
 ---
 
 # Backend
 
-The project includes a **FastAPI backend** for exposing IDPS functionality through APIs.
+The backend uses FastAPI.
 
-Typical API endpoints include:
-
-```text
-/health
-/models
-/detect
-```
-
-FastAPI also provides interactive API documentation.
-
-After starting the backend, the Swagger interface can normally be accessed through:
+Backend files:
 
 ```text
-/docs
+api/
+├── main.py
+├── schemas.py
+└── __init__.py
 ```
 
-The OpenAPI specification is available through:
+Start the backend:
+
+```powershell
+python -m uvicorn api.main:app --reload
+```
+
+Default address:
 
 ```text
-/openapi.json
+http://127.0.0.1:8000
 ```
+
+---
+
+# API Endpoints
+
+## System
+
+```text
+GET /health
+GET /models
+GET /status
+GET /config
+```
+
+## Detection
+
+```text
+POST /detect
+POST /packet/detect
+```
+
+## Events
+
+```text
+GET /events
+GET /events/{event_id}
+```
+
+## Statistics
+
+```text
+GET /statistics
+```
+
+## Spoofing
+
+```text
+GET /spoofing/status
+```
+
+## API Documentation
+
+Swagger:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+ReDoc:
+
+```text
+http://127.0.0.1:8000/redoc
+```
+
+OpenAPI:
+
+```text
+http://127.0.0.1:8000/openapi.json
+```
+
+---
+
+# Frontend
+
+The dashboard is built using:
+
+* React
+* JavaScript / JSX
+* Vite
+* React Router
+* Recharts
+* Lucide React
+
+The frontend is located in:
+
+```text
+frontend/
+```
+
+Install dependencies:
+
+```powershell
+cd frontend
+npm install
+```
+
+Start the frontend:
+
+```powershell
+npm run dev
+```
+
+Build the frontend:
+
+```powershell
+npm run build
+```
+
+The dashboard provides functionality for:
+
+* System overview
+* Event monitoring
+* Live monitoring
+* Attack analysis
+* Model status
+* Statistics
+* Settings
 
 ---
 
@@ -363,150 +547,136 @@ AI-Hybrid-IDPS/
 │
 ├── api/
 │   ├── main.py
-│   ├── routes.py
-│   └── schemas.py
+│   ├── schemas.py
+│   └── __init__.py
 │
 ├── capture/
 │   ├── packet_capture.py
-│   └── ...
+│   └── __init__.py
 │
 ├── config/
-│   └── config.yaml
+│   ├── config.yaml
+│   ├── settings.py
+│   └── __init__.py
 │
 ├── data/
 │   ├── raw/
-│   ├── processed/
-│   └── ...
+│   └── processed/
 │
 ├── database/
-│   └── ...
+│   ├── db.py
+│   ├── models.py
+│   ├── idps.db
+│   └── __init__.py
 │
 ├── detection/
-│   ├── ...
-│   └── ...
+│   ├── anomaly_detector.py
+│   ├── arp_detector.py
+│   ├── dns_detector.py
+│   ├── engine.py
+│   ├── ml_detector.py
+│   ├── port_scan_detector.py
+│   ├── risk_engine.py
+│   ├── signature_detector.py
+│   ├── traffic_context.py
+│   └── __init__.py
 │
 ├── feature_engineering/
-│   ├── ...
-│   └── ...
+│   ├── feature_extractor.py
+│   ├── feature_schema.json
+│   ├── flow_tracker.py
+│   ├── packet_normalizer.py
+│   └── __init__.py
 │
-├── idps/
-│   ├── ml_detector.py
-│   ├── anomaly_detector.py
-│   ├── engine.py
-│   ├── capture.py
-│   └── ...
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
 │
 ├── logs/
-│   └── ...
 │
 ├── models/
-│   ├── dos/
-│   ├── ddos/
+│   ├── anomaly/
 │   ├── botnet/
 │   ├── bruteforce/
-│   ├── sqli/
-│   └── anomaly/
+│   ├── ddos/
+│   ├── dos/
+│   └── sqli/
+│
+├── prevention/
+│   ├── prevention_engine.py
+│   └── __init__.py
 │
 ├── scripts/
 │   ├── start_capture.py
-│   └── ...
+│   ├── validate_environment.py
+│   └── validate_models.py
 │
-├── frontend/
-│   └── ...
+├── tests/
 │
-├── requirements.txt
-├── config.yaml
-└── README.md
+├── training/
+│   ├── common.py
+│   ├── evaluate_models.py
+│   ├── prepare_dataset.py
+│   ├── train_anomaly.py
+│   ├── train_botnet.py
+│   ├── train_bruteforce.py
+│   ├── train_common_runner.py
+│   ├── train_ddos.py
+│   ├── train_dos.py
+│   ├── train_sqli.py
+│   └── __init__.py
+│
+├── API.md
+├── ARCHITECTURE.md
+├── INSTALLATION.md
+├── LIMITATIONS.md
+├── README.md
+├── SECURITY.md
+├── TESTING.md
+├── TRAINING.md
+└── requirements.txt
 ```
-
-> The exact files may vary depending on the current development version.
 
 ---
 
-# Technologies Used
+# Requirements
 
-## Programming Language
+The project was developed and tested with:
 
-* Python
-
-## Machine Learning
-
-* Scikit-learn
-* Joblib
-* NumPy
-* Pandas
-
-## Network Security
-
-* Scapy
+* Windows 10/11
+* Python 3.12.3
+* Node.js and npm
 * Npcap
 * Wireshark
-* Network packet/flow analysis
-
-## Backend
-
-* FastAPI
-* Uvicorn
-
-## Frontend
-
-* React
-* TypeScript
-
-## Database
-
-* SQLite
-
-## Explainable AI
-
-* SHAP
-
-## Development Tools
-
-* Visual Studio Code
 * Git
-* PowerShell
+* Visual Studio Code
 
----
+Important Python dependencies:
 
-# Installation
+```text
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+PyYAML==6.0.2
 
-## 1. Clone the Repository
+pandas==2.2.3
+pyarrow==17.0.0
+numpy==1.26.4
+scikit-learn==1.5.2
+joblib==1.4.2
+scipy==1.13.1
 
-```powershell
-git clone <repository-url>
-cd AI-Hybrid-IDPS
+scapy==2.6.0
+SQLAlchemy==2.0.35
+pytest==8.3.3
+httpx==0.27.2
 ```
 
----
-
-## 2. Create Virtual Environment
-
-```powershell
-python -m venv .venv
-```
-
-Activate it on Windows PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-If PowerShell blocks script execution:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-```
-
-Then:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
----
-
-## 3. Install Dependencies
+Install them using:
 
 ```powershell
 pip install -r requirements.txt
@@ -514,373 +684,357 @@ pip install -r requirements.txt
 
 ---
 
-# Windows Requirements
+# Installation
 
-For live packet capture on Windows, the system requires:
+## Create virtual environment
 
-* Windows 10/11
-* Python 3.x
-* Npcap
-* Scapy
+```powershell
+python -m venv .venv
+```
 
-Npcap must be installed correctly for packet capture to work.
+Activate:
 
-Verify the network interfaces:
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Verify:
+
+```powershell
+python --version
+```
+
+Install dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+Install Npcap separately for Windows packet capture.
+
+Install frontend dependencies:
+
+```powershell
+cd frontend
+npm install
+cd ..
+```
+
+---
+
+# Running the Project
+
+## Start Backend
+
+```powershell
+python -m uvicorn api.main:app --reload
+```
+
+## Start Frontend
+
+In another terminal:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+## Access API
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+## Access Dashboard
+
+Vite normally provides:
+
+```text
+http://localhost:5173
+```
+
+---
+
+# Live Packet Capture
+
+List available network interfaces:
 
 ```powershell
 python scripts\start_capture.py --list-interfaces
 ```
 
----
-
-# Running the System
-
-## Start Live Capture
+Start capture using the desired interface:
 
 ```powershell
 python scripts\start_capture.py --interface "Wi-Fi"
 ```
 
-Replace `Wi-Fi` with the appropriate interface on your machine.
-
----
-
-# Model Validation
-
-The project contains model artifacts for the integrated ML detectors.
-
-The expected detectors include:
+The capture system uses:
 
 ```text
-dos
-ddos
-botnet
-bruteforce
-sqli
-anomaly
+Scapy
++
+Npcap
++
+Packet Normalization
++
+Flow Tracking
++
+Feature Extraction
++
+Hybrid Detection Engine
 ```
 
-A successful initialization should report:
+Stop live capture using:
 
 ```text
-Detection engine ready. 6/6 ML models loaded.
+Ctrl+C
 ```
 
----
-
-# Model Pipeline
-
-The machine learning pipeline follows the general workflow:
-
-```text
-Dataset
-   |
-   v
-Data Cleaning
-   |
-   v
-Feature Preparation
-   |
-   v
-Feature Encoding
-   |
-   v
-Train/Test Split
-   |
-   v
-Model Training
-   |
-   v
-Model Evaluation
-   |
-   v
-Model Serialization
-   |
-   v
-Live Detection
-```
-
-Models and preprocessing artifacts are stored under the `models/` directory.
-
----
-
-# Security Decisions
-
-The system uses a decision process based on detection evidence and risk assessment.
-
-A simplified representation is:
-
-```text
-             Network Packet
-                    |
-                    v
-              Feature Extraction
-                    |
-                    v
-          +---------+---------+
-          |                   |
-          v                   v
-      ML Models          Heuristics
-          |                   |
-          +---------+---------+
-                    |
-                    v
-             Detection Engine
-                    |
-                    v
-              Risk Assessment
-                    |
-          +---------+---------+
-          |                   |
-          v                   v
-        ALLOW            ALERT / BLOCK
-```
-
----
-
-# Logging
-
-Security events are logged for analysis and auditing.
-
-Logs may contain information such as:
-
-* Timestamp
-* Source IP
-* Destination IP
-* Protocol
-* Detection type
-* Risk score
-* Security decision
-* Detection reason
-* Explainability information
-* Prevention status
-
-Example:
-
-```text
-Timestamp
-Source
-Destination
-Protocol
-Risk
-Decision
-Reason
-Prevention
-```
-
----
-
-# Dashboard
-
-The frontend dashboard is intended to provide a centralized view of:
-
-* Network traffic
-* Security alerts
-* Attack detections
-* Risk levels
-* Detection statistics
-* Model status
-* Prevention events
-* Historical logs
-
-The dashboard communicates with the FastAPI backend.
-
-```text
-Live Network
-     |
-     v
-IDPS Engine
-     |
-     v
-FastAPI
-     |
-     v
-React Dashboard
-```
+Prevention remains in dry-run mode by default.
 
 ---
 
 # Testing
 
-The system should be tested in an authorized lab environment.
+Run the complete test suite:
 
-Recommended testing setup:
-
-```text
-Host Machine
-     |
-     +---- AI-Hybrid-IDPS
-     |
-     +---- Virtual Machine / Test Network
+```powershell
+pytest -q
 ```
 
-Testing should be performed only against systems and networks for which you have permission.
+The current automated test suite covers:
+
+* Model loading
+* ML detectors
+* Anomaly detection
+* Feature engineering
+* Feature validation
+* Schema validation
+* Normal traffic
+* ARP spoofing
+* DNS spoofing
+* Port scanning
+* DoS/DDoS signatures
+* Risk engine
+* Prevention engine
+* Database event storage
+* API health/status
+* Invalid requests
+* Multi-detector integration
+
+The latest verified test run completed with:
+
+```text
+76 passed
+```
 
 ---
 
-# Current Detection Coverage
+# Model Validation
 
-| Security Threat            | Status                   |
-| -------------------------- | ------------------------ |
-| DoS                        | Implemented              |
-| DDoS                       | Implemented              |
-| Botnet                     | Implemented              |
-| Brute Force                | Implemented              |
-| SQL Injection              | Implemented              |
-| Anomaly Detection          | Implemented              |
-| ARP Spoofing               | Implemented              |
-| DNS Spoofing               | Implemented              |
-| Port Scanning              | Planned / In Development |
-| Unified Detection Pipeline | In Development           |
-| Real Firewall Blocking     | Controlled / Dry-Run     |
+Validate the trained models:
+
+```powershell
+python scripts\validate_models.py
+```
+
+Expected model status:
+
+```text
+dos         -> loaded
+ddos        -> loaded
+botnet      -> loaded
+bruteforce  -> loaded
+sqli        -> loaded
+anomaly     -> loaded
+```
+
+Expected overall status:
+
+```text
+6/6 ML models loaded
+```
 
 ---
 
-# Zero-Day / Unknown Attack Detection
+# Security and Safety
 
-A major research direction of the project is improving detection of previously unseen or unknown attacks.
+This system must only be used in networks and environments where the operator has authorization.
 
-The anomaly detection component is intended to identify traffic that significantly differs from learned normal behavior.
-
-```text
-Known Attack
-     |
-     v
-Supervised ML Detector
-     |
-     v
-Attack Classification
-```
-
-For potentially unknown behavior:
+The default prevention configuration is:
 
 ```text
-Unknown Traffic
-      |
-      v
-Anomaly Detection
-      |
-      v
-Deviation from Normal Behavior
-      |
-      v
-Suspicious Activity
-      |
-      v
-Alert / Investigation
+dry_run = true
 ```
 
-This does **not** guarantee detection of every zero-day attack. Unknown attacks can be difficult to detect, and anomaly detection may generate false positives.
+This prevents the system from automatically modifying Windows Firewall rules during normal development and testing.
 
----
-
-# Advantages
-
-The proposed system combines several security techniques instead of depending on a single detection method.
-
-### 1. Multiple ML Models
-
-Different models are used for different attack categories.
-
-### 2. Hybrid Detection
-
-Machine learning is combined with protocol-specific heuristics.
-
-### 3. Real-Time Monitoring
-
-The system can process live network traffic.
-
-### 4. Explainability
-
-SHAP-based explanations can provide insight into ML predictions.
-
-### 5. Risk-Based Decisions
-
-Detections can be converted into security decisions using risk assessment.
-
-### 6. Prevention Layer
-
-The architecture supports prevention actions while allowing safe dry-run testing.
-
-### 7. Extensible Architecture
-
-Additional detectors can be integrated into the unified detection engine.
+Real firewall blocking should only be enabled after controlled testing and with appropriate authorization.
 
 ---
 
 # Limitations
 
-This system is a research and development project and should not be considered a replacement for enterprise-grade security infrastructure.
+## Dataset Limitations
 
-Important limitations include:
+CIC-IDS2017 is a benchmark dataset and does not represent every modern network environment.
 
-* ML performance depends on the quality and representativeness of training data.
-* Detection models may produce false positives and false negatives.
-* Anomaly detection cannot guarantee detection of all zero-day attacks.
-* Real-world encrypted traffic can limit payload-based detection.
-* Live packet capture behavior depends on the network interface and operating system.
-* ARP/DNS heuristic detection may require environment-specific tuning.
-* Real prevention actions require careful testing before deployment.
-* Model performance on a benchmark dataset does not necessarily represent performance on real-world traffic.
+Models trained on the dataset may not generalize perfectly to:
+
+* enterprise networks
+* home networks
+* cloud environments
+* encrypted traffic
+* modern applications
+* previously unseen attack variants
+
+## Machine Learning Limitations
+
+Benchmark accuracy does not guarantee real-world accuracy.
+
+Models can produce:
+
+* False positives
+* False negatives
+* Cross-category detections
+* Incorrect classifications
+
+## SQL Injection Model
+
+The available SQL Injection class contains relatively few positive examples.
+
+Therefore, its evaluation results should be interpreted cautiously.
+
+## Anomaly Detection
+
+Anomaly detection identifies traffic that differs from learned normal behavior.
+
+Unusual legitimate traffic can also be classified as anomalous.
+
+The anomaly detector cannot guarantee detection of all zero-day attacks.
+
+## Port Scan Detection
+
+The port scan detector uses behavioral thresholds and a sliding observation window.
+
+Slow or distributed scans may not trigger the configured threshold.
+
+## Prevention
+
+Real firewall blocking is not enabled by default.
+
+The current default mode is dry-run.
+
+---
+
+# Explainability
+
+The system currently provides detector-level explanations through:
+
+* Detector name
+* Confidence
+* Risk score
+* Severity
+* Decision
+* Detection reason
+* Contributing detectors
+
+Example:
+
+```text
+Detector: DNS_SPOOFING
+Confidence: 100%
+Risk: 70
+Severity: HIGH
+Decision: BLOCK
+```
+
+Feature-level SHAP explanations are not currently implemented.
+
+SHAP-based explainability is considered a future enhancement.
+
+---
+
+# Current Detection Coverage
+
+| Capability                   | Status                                         |
+| ---------------------------- | ---------------------------------------------- |
+| DoS ML Detection             | Implemented                                    |
+| DDoS ML Detection            | Implemented                                    |
+| Botnet ML Detection          | Implemented                                    |
+| Brute Force ML Detection     | Implemented                                    |
+| SQL Injection ML Detection   | Implemented                                    |
+| Anomaly Detection            | Implemented                                    |
+| ARP Spoofing                 | Implemented                                    |
+| DNS Spoofing                 | Implemented                                    |
+| DoS/DDoS Signature Detection | Implemented                                    |
+| Port Scanning                | Implemented                                    |
+| Unified Detection Pipeline   | Implemented                                    |
+| Risk Engine                  | Implemented                                    |
+| Event Logging                | Implemented                                    |
+| FastAPI Backend              | Implemented                                    |
+| React Dashboard              | Implemented                                    |
+| Dry-run Prevention           | Implemented                                    |
+| Real Firewall Blocking       | Available behind explicit safety configuration |
 
 ---
 
 # Future Work
 
-Planned improvements include:
+Possible future improvements include:
 
-* Port scanning detection
-* Unified detection and prevention pipeline
-* Improved real-time dashboard
-* More robust traffic/flow feature extraction
-* Improved anomaly detection
-* Unknown attack detection research
-* Adaptive thresholds
-* Improved false-positive reduction
-* Additional ML algorithms
-* Ensemble-based detection
-* More comprehensive SHAP explanations
-* Real-time database updates
+* SHAP-based feature-level explanations
+* Improved model calibration
+* Additional attack datasets
+* Additional attack classes
+* Better false-positive reduction
+* Improved encrypted-traffic analysis
+* Advanced flow correlation
+* Model drift monitoring
+* Automated model retraining
+* Authentication and role-based API access
 * Production-grade firewall integration
-* Large-scale network testing
-* Comprehensive performance evaluation
 
 ---
 
-# Research Objective
+# Conclusion
 
-The primary objective of this project is to develop a **hybrid AI-based network intrusion detection and prevention system** capable of combining machine learning models with protocol-aware security mechanisms for real-time network monitoring.
+AI-Hybrid-IDPS demonstrates a modular hybrid approach to network intrusion detection and prevention.
 
-The project investigates whether combining:
+The system combines:
 
 ```text
-Machine Learning
-        +
-Anomaly Detection
-        +
-Protocol Heuristics
-        +
-Risk Assessment
-        +
-Explainable AI
-        +
+Packet Capture
+      |
+      v
+Feature Extraction
+      |
+      v
+Multiple Detection Mechanisms
+      |
+      v
+Hybrid Risk Engine
+      |
+      v
+Security Decision
+      |
+      v
 Prevention
+      |
+      v
+Database
+      |
+      v
+FastAPI
+      |
+      v
+React Dashboard
 ```
 
-can provide a more flexible intrusion detection architecture than relying on a single detection technique.
+The project demonstrates how machine learning, anomaly detection, protocol analysis, signature detection, risk assessment, event logging, and prevention logic can be integrated into a single IDPS architecture.
 
----
-
-# Disclaimer
-
-This project is intended for:
-
-* Academic research
-* Cybersecurity education
-* Authorized security testing
-* Controlled laboratory environments
-
-Do not use the system to monitor, attack, or interfere with networks without proper authorization.
+It is intended as a research and educational prototype and should not be considered a production-grade security appliance.
 
 ---
 
@@ -888,8 +1042,9 @@ Do not use the system to monitor, attack, or interfere with networks without pro
 
 **Apeksha D N**
 
-AI-Hybrid-IDPS
-AI-Based Network Intrusion Detection and Prevention System
+Computer Science and Engineering
 
----
+**AI-Hybrid-IDPS**
 
+```
+```
