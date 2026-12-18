@@ -1,0 +1,113 @@
+AI-HYBRID-IDPS — HOW TO RUN THE PROJECT
+Project folder: D:\AI-Hybrid-IDPS
+Shell: Windows PowerShell
+Keep the backend, frontend, and live-capture processes running in separate VS Code terminals.
+
+1. OPEN THE PROJECT
+Open VS Code > File > Open Folder > D:\AI-Hybrid-IDPS.
+
+2. TERMINAL 1 — BACKEND (FASTAPI)
+cd D:\AI-Hybrid-IDPS
+.\.venv\Scripts\Activate.ps1
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+
+Keep this terminal open.
+API documentation: http://127.0.0.1:8000/docs
+Status endpoint:   http://127.0.0.1:8000/status
+
+3. TERMINAL 2 — FRONTEND (REACT + VITE)
+Open a second VS Code terminal, then run:
+cd D:\AI-Hybrid-IDPS\frontend
+npm run dev
+
+Keep this terminal open.
+Open the URL printed by Vite (usually http://localhost:5173/).
+
+4. TERMINAL 3 — LIVE NETWORK CAPTURE
+Open a third VS Code terminal, then run:
+cd D:\AI-Hybrid-IDPS
+.\.venv\Scripts\Activate.ps1
+
+Optional: verify the virtual-environment Python:
+python -c "import sys; print(sys.executable)"
+Expected:
+D:\AI-Hybrid-IDPS\.venv\Scripts\python.exe
+
+Optional: show help:
+python scripts\start_capture.py --help
+
+Optional: list network interfaces:
+python scripts\start_capture.py --list-interfaces
+
+The Wi-Fi interface found on this computer was named "Wi-Fi"
+(device description: Intel(R) Wi-Fi 6 AX201 160MHz).
+
+Start live capture:
+python scripts\start_capture.py --interface "Wi-Fi"
+
+Keep this terminal open while capturing.
+If capture reports a permissions/access error, open the capture terminal as
+Administrator, activate the environment again, and retry. Do not elevate the
+backend or frontend unless necessary.
+
+5. CHECK LIVE TRAFFIC
+With all three terminals running:
+- Browse ordinary websites or use normal network applications.
+- Check the capture terminal for packet/capture output.
+- Check the dashboard at http://localhost:5173/.
+- Check the API docs at http://127.0.0.1:8000/docs if needed.
+
+Only monitor networks/devices you own or are explicitly authorized to test.
+Start with normal traffic; do not run attack simulations against public or
+unapproved systems.
+
+6. STOP THE SERVICES
+In each terminal, press Ctrl + C to stop that terminal's process.
+
+7. QUICK START — COMMANDS ONLY
+
+TERMINAL 1 — BACKEND:
+cd D:\AI-Hybrid-IDPS
+.\.venv\Scripts\Activate.ps1
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+
+TERMINAL 2 — FRONTEND:
+cd D:\AI-Hybrid-IDPS\frontend
+npm run dev
+
+TERMINAL 3 — LIVE CAPTURE:
+cd D:\AI-Hybrid-IDPS
+.\.venv\Scripts\Activate.ps1
+python scripts\start_capture.py --interface "Wi-Fi"
+
+TROUBLESHOOTING
+
+A. If PowerShell blocks venv activation, run:
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+Then run:
+.\.venv\Scripts\Activate.ps1
+This policy change applies only to the current PowerShell process.
+
+B. If Python cannot find start_capture.py, ensure the current directory is
+D:\AI-Hybrid-IDPS and run this exact command:
+python scripts\start_capture.py --interface "Wi-Fi"
+
+C. If port 8000 is already in use, check whether the backend is already running
+before starting another instance.
+
+D. If port 5173 is already in use, Vite may print a different local URL.
+Use the URL printed by Vite.
+
+E. If npm is not recognized, check whether Node.js/npm is installed and in PATH
+before reinstalling anything.
+
+F. If capture runs but the dashboard does not update, packet capture alone
+does not prove the complete detection pipeline is connected. Save the terminal
+output and verify the API/dashboard integration.
+
+IMPORTANT NOTES
+- Keep backend, frontend, and capture in separate terminals.
+- Do not close a terminal while its service is running.
+- The Wi-Fi interface name was observed on this computer and may change.
+- Live capture sees traffic visible to this computer's network interface; it
+  does not automatically capture every device's traffic on the Wi-Fi network.

@@ -146,38 +146,49 @@ def normalize_scapy_packet(pkt) -> Optional[NormalizedPacket]:
     return None
 
 
+
 def _attach_dns(np: NormalizedPacket, dns, ip_layer):
-    from scapy.layers.dns import DNSQR, DNSRR
     np.protocol = "DNS"
     np.dns_transaction_id = int(dns.id)
     np.dns_is_response = bool(dns.qr == 1)
     np.dns_server_ip = ip_layer.src if np.dns_is_response else ip_layer.dst
 
-    if dns.qdcount and dns.qd is not None:
-        try:
-            qname = dns.qd.qname.decode(errors="ignore") if isinstance(dns.qd.qname, bytes) else str(dns.qd.qname)
-            np.dns_query_name = qname.rstrip(".")
-            np.dns_query_type = str(dns.qd.qtype)
-        except Exception:
-            pass
+    # Extract DNS question records
+    questions = dns.qd
+    if questions is not None:
+        if not isinstance(questions, list):
+            questions = [questions]
 
-    if np.dns_is_response and dns.ancount:
-        answers = []
-        rr = dns.an
-        for _ in range(dns.ancount):
-            if rr is None:
-                break
+        if questions:
+            question = questions[0]
             try:
-                rdata = rr.rdata
-                if isinstance(rdata, bytes):
-                    rdata = rdata.decode(errors="ignore")
-                answers.append(str(rdata))
-            except Exception:
+                qname = question.qname
+                if isinstance(qname, bytes):
+                    qname = qname.decode(errors="ignore")
+
+                np.dns_query_name = str(qname).rstrip(".")
+                np.dns_query_type = str(question.qtype)
+            except (AttributeError, TypeError, ValueError):
                 pass
-            rr = rr.payload if hasattr(rr, "payload") else None
-            if not isinstance(rr, DNSRR):
-                break
-        np.dns_answers = answers
+
+    # Extract DNS answer records
+    if np.dns_is_response:
+        answers = dns.an
+        if answers is not None:
+            if not isinstance(answers, list):
+                answers = [answers]
+
+            for answer in answers:
+                try:
+                    rdata = answer.rdata
+
+                    if isinstance(rdata, bytes):
+                        rdata = rdata.decode(errors="ignore")
+
+                    np.dns_answers.append(str(rdata))
+                except (AttributeError, TypeError, ValueError):
+                    continue
+
 
 
 def normalize_dict_packet(data: dict) -> NormalizedPacket:

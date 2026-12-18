@@ -237,8 +237,9 @@ def spoofing_status(limit: int = Query(20, ge=1, le=200)):
             "observed_mac": r.observed_mac,
             "previous_mac": r.previous_mac,
             "dns_query": r.dns_query,
+            "dns_expected": r.dns_expected,
+            "dns_observed": r.dns_observed,
             "severity": r.severity,
-            "reason": r.reason,
         }
 
     with get_session() as session:
